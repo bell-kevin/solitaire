@@ -456,10 +456,11 @@ function hintScore(s: GameState, move: Move): number {
   if (to.kind === 'foundation') return isSafeForFoundation(s, cards[0]) ? 120 : 100;
 
   if (to.kind === 'cell') {
-    // Parking a card is worth it when it frees the card under it for a foundation.
+    // In FreeCell parking a card can be the only way to get started.
+    // Prefer exposing low cards and skip shuffling between cells.
+    if (from.kind !== 'tableau') return 0;
     if (below && below.up && foundationFor(s, below, from)) return 30;
-    if (below && !below.up) return 25;
-    return 0;
+    return below ? 15 - below.rank : 20;
   }
 
   // Into a column.
@@ -470,8 +471,8 @@ function hintScore(s: GameState, move: Move): number {
   if (mode === 'spider') {
     const sameSuit = destTop !== undefined && destTop.suit === cards[0].suit;
     const breaksSuit = below !== undefined && below.up && below.suit === cards[0].suit && below.rank === cards[0].rank + 1;
-    if (breaksSuit && !sameSuit) return 0;
-    if (breaksSuit && sameSuit) return 0; // Moving between two equal spots.
+    // Splitting a run can be necessary to unlock the next deal.
+    if (breaksSuit) return !destTop && s.stock.length > 0 ? 2 : 0;
     let score = sameSuit ? 80 : 50;
     if (reveals) score += 20;
     if (empties) score += 15;
@@ -483,6 +484,12 @@ function hintScore(s: GameState, move: Move): number {
   if (from.kind === 'waste') return destTop ? 60 : 55;
   if (from.kind === 'cell') return destTop ? 70 : 40;
   if (empties) return mode === 'freecell' ? 45 : 35;
+  // FreeCell starts face up. Building a run exposes another playable card
+  // even if that card cannot immediately go home.
+  if (mode === 'freecell' && below && !isRun(mode, [below, cards[0]])) {
+    if (foundationFor(s, below, from)) return 65;
+    return destTop ? 50 : 25;
+  }
   if (!destTop) return below && foundationFor(s, below, from) ? 40 : 0;
   // A run moved between two face-up cards: only worth it if the card it
   // leaves behind can go home.

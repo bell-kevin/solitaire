@@ -45,6 +45,15 @@ test('you cannot deal while a column is empty', () => {
   assert.ok(drawBlockedReason(s));
 });
 
+test('a hint can split a suited run when that is the only way to unlock the stock', () => {
+  const s = position('spider', {
+    tableau: ['7S 6S', '', '3H', '3H', '3H', '3H', '3H', '3H', '3H', '3H'],
+    stock: 'AS AS AS AS AS AS AS AS AS AS',
+  });
+  assert.equal(canDraw(s), false);
+  assert.equal(canDraw(applyMove(s, hints(s)[0].move)), true);
+});
+
 test('a full king-to-ace run in one suit leaves the table and the card under it turns over', () => {
   const parts = kingToAce('S').split(' ');
   let s = position('spider', {

@@ -69,6 +69,11 @@ export function useGame(settings: Settings, animate: boolean) {
   }, [game]);
 
   const say = useCallback((text: string) => setMessage({ text, key: Date.now() }), []);
+  useEffect(() => {
+    if (!message) return;
+    const id = window.setTimeout(() => setMessage(null), 3200);
+    return () => window.clearTimeout(id);
+  }, [message]);
 
   /* ---------- Timer ---------- */
   const running = started && !game.won;
@@ -194,6 +199,8 @@ export function useGame(settings: Settings, animate: boolean) {
     let cur = start;
     let i = 0;
     const step = () => {
+      // The player can start or restart a deal while the cards are flying.
+      if (gameRef.current !== cur) return;
       if (i >= plan.length) {
         setFinishing(false);
         return;
@@ -238,6 +245,7 @@ export function useGame(settings: Settings, animate: boolean) {
       setHistory([]);
       setStarted(false);
       setElapsed(0);
+      setMessage(null);
       setHint(null);
       setWin(null);
       setFinishing(false);
