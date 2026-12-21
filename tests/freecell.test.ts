@@ -1,9 +1,44 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyMove, autoFinishPlan, bestDestination, canDraw, isLegal, maxMovable, newGame } from '../src/engine/rules.ts';
+import { applyMove, autoFinishPlan, bestDestination, canDraw, hints, isLegal, isStuck, maxMovable, newGame, nextAutoMove } from '../src/engine/rules.ts';
 import { CELL, F, names, position, run, T } from './helpers.ts';
 
 const options = { mode: 'freecell', draw: 1, suits: 1 } as const;
+
+test('a fresh deal with tableau moves is not reported as stuck after safe auto-moves', () => {
+  const game = newGame(options, 3475);
+  const s = applyMove(game, nextAutoMove(game, 'safe')!);
+  assert.equal(isStuck(s), false);
+  const hint = hints(s)[0].move;
+  assert.ok(hint.type === 'move' && hint.to.kind === 'tableau' && isLegal(s, hint));
+});
+
+test('moving into a nonexistent foundation or free cell cannot lose a card', () => {
+  const s = position('freecell', { tableau: ['AH'] });
+  for (const to of [CELL(4), F(-1)]) {
+    assert.throws(() => applyMove(s, { type: 'move', from: T(0), index: 0, to }));
+  }
+});
+
+test('deal 1 starts with a free-cell move, not a dead end', () => {
+  const s = newGame(options, 1);
+  assert.equal(isStuck(s), false);
+  const move = hints(s)[0].move;
+  assert.ok(isLegal(s, move));
+  assert.ok(move.type === 'move' && move.to.kind === 'cell');
+  const next = applyMove(s, move);
+  assert.ok(hints(next).every(({ move }) => move.type === 'move' && !(move.from.kind === 'cell' && move.to.kind === 'cell')));
+});
+
+test('a tableau move can make progress even with full cells and no foundation play', () => {
+  const s = position('freecell', {
+    tableau: ['KH 5H', '6S', '8H', '8C', '8D', '8S', 'TH', 'TS'],
+    cells: ['3H', '3C', '3D', '3S'],
+  });
+  assert.equal(isStuck(s), false);
+  assert.deepEqual(hints(s)[0].move, { type: 'move', from: T(0), index: 1, to: T(1) });
+  assert.equal(isStuck(applyMove(s, hints(s)[0].move)), true);
+});
 
 test('a deal puts all 52 cards face up in eight columns of 7 and 6', () => {
   const s = newGame(options, 1);

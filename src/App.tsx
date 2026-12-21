@@ -77,15 +77,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [panel, g]);
 
-  // Messages fade after a few seconds.
-  const [shownMessage, setShownMessage] = useState<typeof g.message>(null);
-  if (g.message && g.message !== shownMessage) setShownMessage(g.message);
-  useEffect(() => {
-    if (!shownMessage) return;
-    const id = window.setTimeout(() => setShownMessage(null), 3200);
-    return () => window.clearTimeout(id);
-  }, [shownMessage]);
-
   const o = game.options;
   const variant = o.mode === 'klondike' ? `Draw ${o.draw}` : o.mode === 'spider' ? `${o.suits} suit${o.suits === 1 ? '' : 's'}` : null;
 
@@ -144,12 +135,12 @@ export default function App() {
           say={g.say}
         />
         <div className="toasts" aria-live="polite">
-          {shownMessage && (
-            <div className="toast" key={shownMessage.key}>
-              {shownMessage.text}
+          {g.message && (
+            <div className="toast" key={g.message.key}>
+              {g.message.text}
             </div>
           )}
-          {g.stuck && !shownMessage && (
+          {g.stuck && !g.message && (
             <div className="toast toast-stuck">
               <span>No more useful moves.</span>
               <span className="toast-actions">

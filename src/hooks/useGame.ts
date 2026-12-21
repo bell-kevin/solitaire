@@ -16,23 +16,13 @@ import type { Settings } from '../lib/settings.ts';
 import { recordStart, recordWin } from '../lib/stats.ts';
 import type { VariantStats } from '../lib/stats.ts';
 import { loadRaw, save } from '../lib/storage.ts';
-
-interface Saved {
-  version: 1;
-  game: GameState;
-  history: GameState[];
-  elapsed: number;
-  started: boolean;
-}
+import { SAVED_HISTORY, validateSave } from '../lib/validateSave.ts';
+import type { Saved } from '../lib/validateSave.ts';
 
 const KEY = 'solitaire:game';
-/** Undo steps kept when the game is saved (all of them are kept while playing). */
-const SAVED_HISTORY = 60;
 
 function loadSaved(): Saved | null {
-  const saved = loadRaw<Saved>(KEY);
-  if (!saved || saved.version !== 1 || !saved.game?.tableau) return null;
-  return saved;
+  return validateSave(loadRaw(KEY));
 }
 
 export interface Win {
@@ -69,6 +59,11 @@ export function useGame(settings: Settings, animate: boolean) {
   }, [game]);
 
   const say = useCallback((text: string) => setMessage({ text, key: Date.now() }), []);
+  useEffect(() => {
+    if (!message) return;
+    const id = window.setTimeout(() => setMessage(null), 3200);
+    return () => window.clearTimeout(id);
+  }, [message]);
 
   /* ---------- Timer ---------- */
   const running = started && !game.won;
@@ -188,12 +183,18 @@ export function useGame(settings: Settings, animate: boolean) {
     const start = gameRef.current;
     const plan = autoFinishPlan(start);
     if (!plan) return;
+    if (!started) {
+      setStarted(true);
+      recordStart(start.options);
+    }
     setHistory((h) => [...h, start]);
     setFinishing(true);
     setHint(null);
     let cur = start;
     let i = 0;
     const step = () => {
+      // The player can start or restart a deal while the cards are flying.
+      if (gameRef.current !== cur) return;
       if (i >= plan.length) {
         setFinishing(false);
         return;
@@ -204,7 +205,7 @@ export function useGame(settings: Settings, animate: boolean) {
       window.setTimeout(step, animate ? 70 : 0);
     };
     step();
-  }, [animate]);
+  }, [animate, started]);
 
   /* ---------- Undo, hints, new games ---------- */
   const undo = useCallback(() => {
@@ -238,6 +239,7 @@ export function useGame(settings: Settings, animate: boolean) {
       setHistory([]);
       setStarted(false);
       setElapsed(0);
+      setMessage(null);
       setHint(null);
       setWin(null);
       setFinishing(false);
