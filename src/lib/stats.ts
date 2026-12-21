@@ -51,9 +51,13 @@ export const recordStart = (o: GameOptions): VariantStats =>
 
 export const recordWin = (o: GameOptions, seconds: number, moves: number): VariantStats =>
   update(o, (s) => {
+    // Undo and replaying the winning move must not count the same game twice.
+    if (!s.open && s.played > 0) return s;
     const streak = s.streak + 1;
     return {
       ...s,
+      // The player may have cleared their records during this game.
+      played: Math.max(1, s.played),
       won: s.won + 1,
       bestTime: s.bestTime === null ? seconds : Math.min(s.bestTime, seconds),
       fewestMoves: s.fewestMoves === null ? moves : Math.min(s.fewestMoves, moves),
