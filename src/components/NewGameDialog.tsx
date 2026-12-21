@@ -52,12 +52,14 @@ function NewGameBody({ open, onClose, current, currentDeal, winnableOnly, setWin
         <>
           <button
             className="btn"
+            aria-label={`Restart deal ${currentDeal.toLocaleString()}`}
             onClick={() => {
               onRestart();
               onClose();
             }}
           >
-            <RotateCcw size={18} aria-hidden="true" /> Restart deal {currentDeal.toLocaleString()}
+            <RotateCcw size={18} aria-hidden="true" />
+            <span>Restart deal <span className="restart-deal-id">{currentDeal.toLocaleString()}</span></span>
           </button>
           <button className="btn btn-primary" onClick={start} disabled={!dealValid}>
             <Shuffle size={18} aria-hidden="true" /> Deal

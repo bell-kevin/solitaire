@@ -948,6 +948,12 @@ select {
     padding: 0 6px;
   }
 }
+/* The deal number is still shown in the status bar and the button label. */
+@media (max-width: 375px) {
+  .restart-deal-id {
+    display: none;
+  }
+}
 @media (max-width: 360px) {
   .chip {
     display: none;
