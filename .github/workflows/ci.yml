@@ -1,5 +1,5 @@
 # Checks every pull request (and every push to main) before it can reach the
-# live site: lint, type check and the rules tests.
+# live site: lint, type check, the rules tests and a production build.
 name: Checks
 
 on:
@@ -25,3 +25,4 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
