@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="20%" r="90%">
+      <stop offset="0" stop-color="#2f8655"/>
+      <stop offset="1" stop-color="#1a5434"/>
+    </radialGradient>
+    <pattern id="lattice" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="22" height="22" fill="#2457b8"/>
+      <rect width="6" height="22" fill="#3b72d6"/>
+      <rect width="22" height="6" fill="#3b72d6"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#felt)"/>
+  <g transform="rotate(-14 236 270)">
+    <rect x="112" y="118" width="210" height="294" rx="22" fill="#fffefa"/>
+    <rect x="126" y="132" width="182" height="266" rx="12" fill="url(#lattice)"/>
+  </g>
+  <g transform="rotate(10 300 260)">
+    <rect x="196" y="98" width="210" height="294" rx="22" fill="#fffefa" stroke="#00000022" stroke-width="3"/>
+    <text x="222" y="170" font-family="Arial Rounded MT Bold, Arial, Helvetica, sans-serif" font-weight="700" font-size="74" fill="#c4223a">A</text>
+    <path d="M301 342c-6-20-62-52-62-92 0-22 17-38 37-38 12 0 20 6 25 14 5-8 13-14 25-14 20 0 37 16 37 38 0 40-56 72-62 92z" fill="#c4223a"/>
+  </g>
+</svg>
