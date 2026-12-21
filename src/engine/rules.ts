@@ -181,12 +181,12 @@ export function canDrop(s: GameState, cards: readonly Card[], from: PileRef, to:
   const destTop = top(dest);
   switch (to.kind) {
     case 'foundation': {
-      if (mode === 'spider' || cards.length !== 1 || from.kind === 'foundation') return false;
+      if (!s.foundations[to.index] || mode === 'spider' || cards.length !== 1 || from.kind === 'foundation') return false;
       if (!destTop) return first.rank === 1;
       return destTop.suit === first.suit && first.rank === destTop.rank + 1;
     }
     case 'cell':
-      return mode === 'freecell' && cards.length === 1 && dest.length === 0;
+      return mode === 'freecell' && !!s.cells[to.index] && cards.length === 1 && dest.length === 0;
     case 'tableau': {
       if (to.index < 0 || to.index >= s.tableau.length) return false;
       if (cards.length > maxMovable(s, dest.length === 0)) return false;

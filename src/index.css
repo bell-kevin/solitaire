@@ -244,6 +244,8 @@ kbd {
 }
 
 .felt {
+  /* Keep card, drag and notification layers underneath modal dialogs. */
+  isolation: isolate;
   flex: 1;
   min-height: 0;
   position: relative;
