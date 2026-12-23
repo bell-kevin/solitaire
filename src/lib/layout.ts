@@ -55,8 +55,10 @@ export function computeLayout(game: GameState, width: number, height: number, mi
   const pad = width < 520 ? 6 : 12;
   const gap = Math.min(14, Math.max(3, width * 0.011));
   const byWidth = (width - pad * 2 - gap * (cols - 1)) / cols;
-  // Leave room for the top row and a column of a few cards when the screen is short.
-  const byHeight = (height - pad * 2 - 8) / (CARD_RATIO * 3.3);
+  // Leave room for the top row and a column of a few cards when the screen is
+  // short. Spider's columns grow longest, so it keeps its cards a little smaller.
+  const rows = mode === 'spider' ? 4.2 : mode === 'freecell' ? 3.6 : 3.3;
+  const byHeight = (height - pad * 2 - 8) / (CARD_RATIO * rows);
   const cardW = Math.max(24, Math.floor(Math.min(byWidth, byHeight, MAX_CARD_W)));
   const cardH = Math.round(cardW * CARD_RATIO);
   const boardW = cols * cardW + (cols - 1) * gap;
@@ -85,7 +87,7 @@ export function computeLayout(game: GameState, width: number, height: number, mi
     slot('waste', 0, wasteX, topY);
     // Draw 3 fans the last three turned cards so you can see what's coming.
     const fan = game.options.draw === 3 ? Math.min(3, game.waste.length) : 1;
-    const step = cardW * 0.3 * (mirror ? -1 : 1);
+    const step = cardW * 0.42 * (mirror ? -1 : 1);
     game.waste.forEach((card, i) => {
       const fromTop = game.waste.length - 1 - i;
       const pos = fromTop < fan ? fan - 1 - fromTop : 0;

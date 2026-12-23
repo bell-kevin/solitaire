@@ -153,7 +153,8 @@ export function useGame(settings: Settings, animate: boolean) {
     const id = window.setTimeout(
       () => {
         if (gameRef.current !== game) return;
-        const next = applyMove(game, move);
+        // A card the game sends home by itself isn't one of your moves.
+        const next = { ...applyMove(game, move), moves: game.moves };
         gameRef.current = next;
         setGame(next);
       },
