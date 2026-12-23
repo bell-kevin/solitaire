@@ -84,6 +84,30 @@ export const Table = memo(function Table({
   const [selected, setSelected] = useState<{ from: PileRef; index: number } | null>(null);
   const [shake, setShake] = useState<{ id: string; key: number } | null>(null);
 
+  // ---- How much the browser scales text ----
+  // Some phone browsers grow every font by the user's text-size setting while
+  // the cards stay the same width. Measuring a 100px probe tells us by how
+  // much, so card lettering can be drawn at the size the card needs.
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const [textScale, setTextScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = probeRef.current;
+    if (!el) return;
+    const measure = () => {
+      const scale = el.getBoundingClientRect().height / 100;
+      if (scale > 0) setTextScale(Math.round(Math.min(3, Math.max(0.5, scale)) * 100) / 100);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const probe = (
+    <span className="text-probe" ref={probeRef} aria-hidden="true">
+      M
+    </span>
+  );
+
   // ---- Size ----
   useLayoutEffect(() => {
     const el = wrapRef.current;
@@ -147,7 +171,12 @@ export const Table = memo(function Table({
     return () => window.clearTimeout(id);
   }, [hint, clearHint]);
 
-  if (!layout) return <div className="table-wrap" ref={wrapRef} />;
+  if (!layout)
+    return (
+      <div className="table-wrap" ref={wrapRef}>
+        {probe}
+      </div>
+    );
 
   const { cardW, cardH } = layout;
   const spotsByPile = new Map<string, CardSpot[]>();
@@ -310,9 +339,10 @@ export const Table = memo(function Table({
 
   return (
     <div className="table-wrap" ref={wrapRef}>
+      {probe}
       <div
         className={`table${drag?.active ? ' dragging' : ''}${won ? ' won' : ''}${cardW >= 84 ? ' big-cards' : ''}`}
-        style={{ height: layout.height, '--cw': `${cardW}px`, '--ch': `${cardH}px` } as CSSProperties}
+        style={{ height: layout.height, '--cw': `${cardW}px`, '--ch': `${cardH}px`, '--tf': 1 / textScale } as CSSProperties}
       >
         {layout.slots.map((slot) => {
           const key = pileKey(slot.ref);
