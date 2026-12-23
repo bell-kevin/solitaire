@@ -1,6 +1,7 @@
 import { memo } from 'react';
-import { rankLabel, SUIT_SYMBOL } from '../engine/cards.ts';
+import { rankLabel } from '../engine/cards.ts';
 import type { Card } from '../engine/cards.ts';
+import { Suit } from './Suit.tsx';
 
 /**
  * The front of a card. Every card shows its rank and suit large in the top
@@ -9,29 +10,26 @@ import type { Card } from '../engine/cards.ts';
  * the jack, queen and king an original framed panel with their letter.
  */
 export const CardFace = memo(function CardFace({ card }: { card: Card }) {
-  const symbol = SUIT_SYMBOL[card.suit];
   const label = rankLabel(card.rank);
   const court = card.rank > 10;
+  const index = (extra = '') => (
+    <span className={`idx${extra}`} aria-hidden="true">
+      <b className={label.length > 1 ? 'idx-rank idx-ten' : 'idx-rank'}>{label}</b>
+      <Suit suit={card.suit} className="idx-suit" />
+    </span>
+  );
   return (
     <>
-      <span className="idx" aria-hidden="true">
-        <b className={label.length > 1 ? 'idx-rank idx-ten' : 'idx-rank'}>{label}</b>
-        <i className="idx-suit">{symbol}</i>
-      </span>
+      {index()}
       {court ? (
         <span className="court" aria-hidden="true">
           <b>{label}</b>
-          <i>{symbol}</i>
+          <Suit suit={card.suit} className="court-suit" />
         </span>
       ) : (
-        <span className={card.rank === 1 ? 'pip pip-ace' : 'pip'} aria-hidden="true">
-          {symbol}
-        </span>
+        <Suit suit={card.suit} className={card.rank === 1 ? 'pip pip-ace' : 'pip'} />
       )}
-      <span className="idx idx-bottom" aria-hidden="true">
-        <b className="idx-rank">{label}</b>
-        <i className="idx-suit">{symbol}</i>
-      </span>
+      {index(' idx-bottom')}
     </>
   );
 });

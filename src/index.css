@@ -338,21 +338,14 @@ kbd {
 }
 .slot-mark {
   font-weight: 800;
-  font-size: calc(var(--cw) * 0.42);
+  font-size: calc(var(--cw) * 0.42 * var(--tf, 1));
   color: rgb(255 255 255 / 0.22);
 }
 .slot-mark-small {
-  font-size: calc(var(--cw) * 0.24);
+  font-size: calc(var(--cw) * 0.24 * var(--tf, 1));
 }
 
 .card {
-  /* Card faces are drawn to the card's size. Some phone browsers scale all
-     text up by the user's text-size setting while the cards stay the same
-     width, which pushed the corner rank into the suit sign; this keeps the
-     card's own lettering at its drawn size. Everything outside the cards
-     still follows the text-size setting. */
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
   position: absolute;
   left: 0;
   top: 0;
@@ -411,69 +404,57 @@ kbd {
   color: var(--spades);
 }
 
-/* The corner index: big, because it's often all you can see. */
+/* The corner index: big, because it's often all you can see. Lettering is
+   multiplied by --tf, which undoes the phone's text-size setting (measured in
+   the table), so the card's lettering stays the size the card is drawn for.
+   Suit signs are shapes, sized by the card's width. */
 .idx {
   position: absolute;
-  top: calc(var(--cw) * 0.04);
+  top: calc(var(--cw) * 0.05);
   left: calc(var(--cw) * 0.06);
   display: flex;
-  align-items: baseline;
-  gap: calc(var(--cw) * 0.01);
+  align-items: center;
+  gap: calc(var(--cw) * 0.02);
   line-height: 1;
   pointer-events: none;
 }
 .idx-rank {
   font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   font-weight: 800;
-  font-size: max(11px, calc(var(--cw) * 0.34));
+  font-size: calc(max(11px, var(--cw) * 0.32) * var(--tf, 1));
   letter-spacing: -0.04em;
 }
 .idx-ten {
-  letter-spacing: -0.09em;
+  letter-spacing: -0.1em;
   margin-right: 0.06em;
 }
 .idx-suit {
-  font-style: normal;
-  font-size: max(10px, calc(var(--cw) * 0.28));
+  flex: none;
+  width: max(9px, calc(var(--cw) * 0.22));
+  height: max(9px, calc(var(--cw) * 0.22));
+  fill: currentColor;
 }
 .idx-bottom {
   top: auto;
   left: auto;
-  bottom: calc(var(--cw) * 0.04);
+  bottom: calc(var(--cw) * 0.05);
   right: calc(var(--cw) * 0.06);
   transform: rotate(180deg);
   display: none;
 }
-/* Big cards (tablet and desktop) also show the index upside down in the
-   bottom corner, with the middle of the card kept clear of it. */
-.big-cards .idx-bottom {
-  display: flex;
-}
-.big-cards .pip {
-  top: 50%;
-  bottom: auto;
-  transform: translateY(-38%);
-}
-.big-cards .court {
-  top: calc(var(--cw) * 0.44);
-  bottom: calc(var(--cw) * 0.44);
-}
-.big-cards .pip {
-  font-size: calc(var(--cw) * 0.56);
-}
 .pip {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--ch) * 0.09);
-  text-align: center;
-  font-size: calc(var(--cw) * 0.5);
-  line-height: 1;
+  left: 50%;
+  bottom: calc(var(--ch) * 0.1);
+  width: calc(var(--cw) * 0.44);
+  height: calc(var(--cw) * 0.44);
+  transform: translateX(-50%);
+  fill: currentColor;
   pointer-events: none;
 }
 .pip-ace {
-  bottom: calc(var(--ch) * 0.1);
-  font-size: calc(var(--cw) * 0.78);
+  width: calc(var(--cw) * 0.6);
+  height: calc(var(--cw) * 0.6);
 }
 .court {
   position: absolute;
@@ -485,7 +466,7 @@ kbd {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--cw) * 0.02);
+  gap: calc(var(--cw) * 0.03);
   border: max(1px, calc(var(--cw) * 0.025)) solid currentColor;
   border-radius: calc(var(--cw) * 0.06);
   background:
@@ -494,15 +475,57 @@ kbd {
     color-mix(in srgb, currentColor 9%, var(--card));
   pointer-events: none;
   line-height: 1;
+  overflow: hidden;
 }
 .court b {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: calc(var(--cw) * 0.4);
+  font-size: calc(var(--cw) * 0.34 * var(--tf, 1));
   font-weight: 700;
 }
-.court i {
-  font-style: normal;
-  font-size: calc(var(--cw) * 0.26);
+.court-suit {
+  width: calc(var(--cw) * 0.2);
+  height: calc(var(--cw) * 0.2);
+  fill: currentColor;
+}
+
+/* Big cards (tablet and desktop) also show the index upside down in the
+   bottom corner, with the middle of the card kept clear of it. */
+.big-cards .idx-bottom {
+  display: flex;
+}
+.big-cards .pip {
+  top: 50%;
+  bottom: auto;
+  width: calc(var(--cw) * 0.5);
+  height: calc(var(--cw) * 0.5);
+  transform: translate(-50%, -40%);
+}
+.big-cards .pip-ace {
+  width: calc(var(--cw) * 0.6);
+  height: calc(var(--cw) * 0.6);
+}
+.big-cards .court {
+  top: calc(var(--cw) * 0.44);
+  bottom: calc(var(--cw) * 0.44);
+}
+.big-cards .court b {
+  font-size: calc(var(--cw) * 0.26 * var(--tf, 1));
+}
+.big-cards .court-suit {
+  width: calc(var(--cw) * 0.15);
+  height: calc(var(--cw) * 0.15);
+}
+
+/* Measures how much the browser scales text, so card lettering can undo it. */
+.text-probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 100px;
+  line-height: 1;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 /* Highlights. */
@@ -1003,10 +1026,4 @@ select {
   line-height: 1.15;
   padding-top: 4px;
   padding-bottom: 4px;
-}
-.big-cards .court b {
-  font-size: calc(var(--cw) * 0.3);
-}
-.big-cards .court i {
-  font-size: calc(var(--cw) * 0.2);
 }
