@@ -437,8 +437,18 @@ kbd {
   transform: rotate(180deg);
   display: none;
 }
-.wide-cards .idx-bottom {
+/* Big cards (tablet and desktop) also show the index upside down in the
+   bottom corner, with the middle of the card kept clear of it. */
+.big-cards .idx-bottom {
   display: flex;
+}
+.big-cards .pip {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-38%);
+}
+.big-cards .court {
+  bottom: calc(var(--cw) * 0.44);
 }
 .pip {
   position: absolute;
@@ -982,4 +992,10 @@ select {
   line-height: 1.15;
   padding-top: 4px;
   padding-bottom: 4px;
+}
+.big-cards .court b {
+  font-size: calc(var(--cw) * 0.3);
+}
+.big-cards .court i {
+  font-size: calc(var(--cw) * 0.2);
 }

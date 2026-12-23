@@ -311,7 +311,7 @@ export const Table = memo(function Table({
   return (
     <div className="table-wrap" ref={wrapRef}>
       <div
-        className={`table${drag?.active ? ' dragging' : ''}${won ? ' won' : ''}${cardW >= 56 ? ' wide-cards' : ''}`}
+        className={`table${drag?.active ? ' dragging' : ''}${won ? ' won' : ''}${cardW >= 84 ? ' big-cards' : ''}`}
         style={{ height: layout.height, '--cw': `${cardW}px`, '--ch': `${cardH}px` } as CSSProperties}
       >
         {layout.slots.map((slot) => {
