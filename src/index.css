@@ -346,6 +346,13 @@ kbd {
 }
 
 .card {
+  /* Card faces are drawn to the card's size. Some phone browsers scale all
+     text up by the user's text-size setting while the cards stay the same
+     width, which pushed the corner rank into the suit sign; this keeps the
+     card's own lettering at its drawn size. Everything outside the cards
+     still follows the text-size setting. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   position: absolute;
   left: 0;
   top: 0;
@@ -448,15 +455,19 @@ kbd {
   transform: translateY(-38%);
 }
 .big-cards .court {
+  top: calc(var(--cw) * 0.44);
   bottom: calc(var(--cw) * 0.44);
+}
+.big-cards .pip {
+  font-size: calc(var(--cw) * 0.56);
 }
 .pip {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(var(--ch) * 0.12);
+  bottom: calc(var(--ch) * 0.09);
   text-align: center;
-  font-size: calc(var(--cw) * 0.56);
+  font-size: calc(var(--cw) * 0.5);
   line-height: 1;
   pointer-events: none;
 }
@@ -468,8 +479,8 @@ kbd {
   position: absolute;
   left: calc(var(--cw) * 0.16);
   right: calc(var(--cw) * 0.16);
-  top: calc(var(--cw) * 0.44);
-  bottom: calc(var(--cw) * 0.12);
+  top: calc(var(--cw) * 0.5);
+  bottom: calc(var(--cw) * 0.1);
   display: flex;
   flex-direction: column;
   align-items: center;
