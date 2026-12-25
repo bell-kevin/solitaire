@@ -18,7 +18,7 @@
     "deals": "node scripts/find-winnable-deals.ts"
   },
   "dependencies": {
-    "lucide-react": "^1.92.0",
+    "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
